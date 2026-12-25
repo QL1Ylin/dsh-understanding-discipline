@@ -1,0 +1,50 @@
+{
+  "name": "@local/dsh-understanding-discipline",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Two human-confirmation checkpoints for DSH's understanding discipline: restate and confirm a new actionable request before acting, and ask item-by-item before optional extra work. Skipped under Full access and Auto review.",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "understanding",
+    "confirmation",
+    "human-in-the-loop",
+    "workflow"
+  ],
+  "license": "MIT",
+  "author": "QL1Ylin",
+  "homepage": "https://github.com/QL1Ylin/dsh-understanding-discipline",
+  "bugs": {
+    "url": "https://github.com/QL1Ylin/dsh-understanding-discipline/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/QL1Ylin/dsh-understanding-discipline.git"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale",
+    "README.md",
+    "README.zh.md",
+    "README.en.md",
+    "TESTING.md",
+    "icon.svg",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.5"
+  }
+}

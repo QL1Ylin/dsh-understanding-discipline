@@ -1,0 +1,7 @@
+- insert:
+    - id: understanding-discipline
+      name: '@local/dsh-understanding-discipline'
+      config:
+        fullAccessPresets:
+          - danger-full-access
+          - auto
