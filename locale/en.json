@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Understanding discipline",
+    "description": "Ships the understanding-discipline policy text and injects it automatically: before a new actionable request, the model restates what it will do, the deliverable, when to stop, and what it will not do or is unsure about for a choice-style confirmation (confirm / revise / do not do it); while waiting or unconfirmed, the tool guard blocks other work tools. After the main task, optional extra work needs one specific per-item request — only the approved item may be done. Reads the live session permission: Full access and Auto review skip the confirmation gates (non-decision rules such as \"read literally\" still apply; Auto review's own per-tool safety review still runs); ordinary chat does not trigger it. No AGENTS.md edit is needed and the plugin itself makes no extra model calls.",
+    "detail": "README.en.md"
+  }
+}
