@@ -38,7 +38,7 @@ Under normal permissions the plugin injects this text through the system prompt 
 ### 新要求先复述，再用一次询问确认
 
 - 用户提出新的、要动手的要求后，先用自己的话复述：**做什么、交付什么、做到什么程度就停、不做什么 / 仍不确定什么**。
-- 接着调用 discipline_confirm 提交这份复述：doing = 做什么，deliverable = 交付什么，stopping = 做到哪里停，not_doing_or_uncertain = 不做什么或仍不确定什么。工具会向用户弹一次选择式询问。只有它返回 status="confirmed" 后才开始调用其他工作工具。写 .timeline/<session-uuid>.md 的收尾元记录属于元记录，不算理解纪律要拦的工作工具，可在发确认卡前先写；等待确认期间及被拒之后仍会拦住它和其他工具，确认通过后放行。已确认的范围不重复确认，已确认范围内的步骤也不反复问。
+- 接着调用 discipline_confirm 提交这份复述：doing = 做什么，deliverable = 交付什么，stopping = 做到哪里停，not_doing_or_uncertain = 不做什么或仍不确定什么。工具会向用户弹一次选择式询问。只有它返回 status="confirmed" 后才开始调用其他工作工具。已确认的范围不重复确认，已确认范围内的步骤也不反复问。
 - 如果用户回复不是明确肯定，而是补充、新信息、改口或提出新方向：把用户的新回答加进去，给出一版**包含新信息的新复述**，再次调用 discipline_confirm。
 - 如果 discipline_confirm 返回 not_confirmed：不要调用其他工作工具；按 message 修改复述并再次调用 discipline_confirm。
 - 主语、指代、范围、约束对象或交付物有任何不确定：先问，不猜，不边猜边做。例如：「你说的『不动』是指少移动图里的物品，还是让我少插手、直接转交第三方程序？」
@@ -88,7 +88,7 @@ Under Full access or Auto review this shorter text replaces it — it keeps only
 
 - `discipline_confirm` — before a new actionable request, submit a restatement and let the user choose confirm / revise / do not do it;
 - `discipline_extra_request` — after the main task is delivered, ask about optional extra work one item at a time;
-- a `tools.guard` guard — blocks other tools (including timeline writes) while a confirmation is pending or after the user declined.
+- a `tools.guard` guard — blocks other work tools while a confirmation is pending or after the user declined.
 
 Ordinary Q&A is not interrupted. **The plugin itself makes no extra model calls, no network access and writes no state files**; state is memory-only. Useful against "it acted without understanding" and "it did lots of extra things after finishing"; it is not a code-safety reviewer. The rule text is owned by the plugin and auto-injected (under normal permissions) — the single source; it does not need to be copied from a workspace `AGENTS.md`, and does not rewrite one.
 
@@ -96,7 +96,7 @@ Ordinary Q&A is not interrupted. **The plugin itself makes no extra model calls,
 
 ### `discipline_confirm`
 
-For a **new actionable request** (or a change of scope), before calling other work tools, the model calls it with four required parts. Writing a closing meta-record to `.timeline/<session-uuid>.md` may be done before calling it; the guard still blocks it along with other tools while confirmation is pending or after a refusal; once confirmed, the gate opens.
+For a **new actionable request** (or a change of scope), before calling other work tools, the model calls it with four required parts:
 
 | Field | Meaning |
 |---|---|
@@ -115,7 +115,7 @@ The confirmation card's title is only one short sentence (in Chinese: 「以下�
 
 Behavior:
 
-- While a question is pending (`awaiting`), and after a refusal or a request for changes (`blocked`), `tools.guard` blocks other tools (including timeline writes). Only `discipline_confirm` and `ask_user_question` remain usable. The same thing is not asked again; the state is cleared on `agent/turn-stopping` or agent disposal, so it cannot lock a session across turns.
+- While a question is pending (`awaiting`), and after a refusal or a request for changes (`blocked`), `tools.guard` blocks other work tools. Only `discipline_confirm` and `ask_user_question` remain usable. The same thing is not asked again; the state is cleared on `agent/turn-stopping` or agent disposal, so it cannot lock a session across turns.
 - Only a **clean confirmation** counts: exactly the confirm option selected and no custom text. Confirm + extra text, duplicated selections, both options, an empty/incorrect answer, a wrong question id — none count.
 - After a refusal, the model can revise its restatement and call the tool again; after confirmation the gate opens.
 - `bad_arguments` (blank/non-string fields) also enters `blocked`; an ordinary `ask_failed` stays blocked; a user abort does not leave stale state; a subagent that cannot ask the user gets `unavailable_subagent` and is not frozen.
