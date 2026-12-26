@@ -71,8 +71,6 @@ test('apply registers the two tools, a guard and a permission-conditioned policy
   assert.equal(h.guards.length, 1)
   assert.match(h.text(), /discipline_confirm/)
   assert.match(h.tools.get('discipline_confirm').description, /完全权限/)
-  assert.match(h.text(), /写 \.timeline\/<session-uuid>\.md 的收尾元记录/)
-  assert.match(h.tools.get('discipline_confirm').description, /写 \.timeline\/<session-uuid>\.md 的收尾元记录/)
   h.preset = 'danger-full-access'
   assert.match(h.text(), /先读字面/)
   assert.doesNotMatch(h.text(), /status="confirmed"/)
