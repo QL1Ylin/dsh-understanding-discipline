@@ -83,7 +83,14 @@ auto:              full-discipline=false core-only=true
 
 ## 仍没真实验证到的
 
-- 真实对话里点「不对，我要补充或修改」/「先不做」/拒绝额外请示/完全权限切换这些分支只在 mock 单测里覆盖，尚未在桌面 Web UI 中逐一点过。
+- 真实对话里「不对，我要补充或修改」、拒绝额外请示、完全权限切换等分支仍只在 mock 单测里覆盖，尚未在桌面 Web UI 中逐一点过；「先不做」已在另一轮实测（见第 5 节）。
 - 尚未重启桌面程序再确认安装持久化（profile 的 package.json 与 bundle 列表已经写入）。
 - 完全权限/自动审查下两个工具仍留在工具表里，但规则文本要求不要调用；即使被调用也直接返回 `skipped_full_access`，不拦不问。
 - 没有长度上限校验：很大的复述文本会照原样塞进问题里。
+
+## 5. 2026-12-27：同步时间线元记录例外
+
+- `DISCIPLINE_TEXT`、`discipline_confirm` 工具说明和 README.md / README.en.md / README.zh.md 统一为：写 `.timeline/<session-uuid>.md` 的收尾元记录属于元记录，不算理解纪律要拦的工作工具，可在发确认卡前先写；等待确认期间及被拒之后仍会拦住它和其他工具，确认通过后放行。
+- 未改 `tools.guard` 行为：等待或拒绝后仍拦住除 `discipline_confirm` / `ask_user_question` 外的工具。README 的守卫说明写明“包括时间线写入”。
+- 断言补在 `discipline.test.mjs`；三组测试仍 **66/66 通过（10 + 48 + 8）**。`plugin_manager set_plugin`（`include:understanding-discipline`）返回 `application: applied`，随后本会话系统提示已更新并出现新句（已加载 / 已注入）。
+- 用户转述的另一轮桌面实测（2026-12-27 02:05 / 02:15；未读取原始日志）：发确认卡前先写时间线成功；随后正常出卡，用户选「确认，按这个理解做」返回 `confirmed`。另一次测试中用户选「先不做」返回 `not_confirmed`，之后尝试用 pwsh 写时间线被守卫拦住；下一轮开头补记并单记一条纠错。结论：发卡前先写这条路已观测可行；被拒后时间线写入会被拦，结果要靠下一轮补记；等待确认期间按同一 blocked 逻辑同样没有写时间线的工具机会。
