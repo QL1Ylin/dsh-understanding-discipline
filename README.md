@@ -175,7 +175,7 @@
 
 把本目录作为 DSH 的 bundle 安装：在 DSH 的「插件」页添加插件并选择本目录（或刚从 GitHub 下载/克隆下来的插件目录），或在有相应权限的会话里用 `plugin_manager` 的 `install_bundle`，`target` 填目录的绝对路径。从插件市场/插件页一键安装时，市场会代你做同样的事。
 
-- 宿主版本：DSH `0.3.0-rc.5`（`engines.dsh: ^0.3.0-rc.5`）。
+- 宿主版本：DSH `0.4.0-rc.1`（`engines.dsh: ^0.3.0-rc.5 || ^0.4.0-rc.1`；0.3.0-rc.5 与 0.4.0-rc.1 均支持）。
 - 没有运行时依赖，没有构建步骤；入口是 `index.js`（ESM），`package.json` 声明 `dsh.bundle.patch`。
 - 安装/重新加载后，新会话或下一次提示词组装会注入完整的「理解纪律」（完全权限/自动审查时是上面的精简文本），工具列表里出现 `discipline_confirm` 和 `discipline_extra_request`。
 - 卸载：在插件页卸载这个 bundle，或用 `plugin_manager remove_bundle`。它不会修改你的 `AGENTS.md` 或其他插件。
@@ -192,12 +192,13 @@
 - 不改变沙箱、不改变审批策略、不改变权限预设，不向磁盘写入任何状态文件，不调用网络。
 - 常见问答：它在「自动审查」下不弹确认，但自动审查自己的逐工具安全审查仍会在每个工具调用前运行。
 
-## 验证状态（2026-12-26）
+## 验证状态（2026-12-26；2026-12-28 更新）
 
 - 单元测试（`node:test` 直接运行三份文件）：**66/66 通过**。覆盖注册与 schema、完整规则注入（含“后续补充/更正/改口也要重新确认”）、完全权限文本、等待/拒绝/修改/空答案/错误编号/畸形参数、权限切换、跨会话隔离、轮次清理、子会话、自动审查例外等。
 - 临时 sandbox `DSH_HOME` 的 headless 真实加载：两工具注册成功；`workspace-write` 注入完整规则，`danger-full-access` / `auto` 注入精简文本（不含确认说明）。
 - 作者验证环境（DSH 0.3.0-rc.5，Windows）的 desktop profile 中装入后，真实调用过一次 `discipline_confirm`：测试者点「确认，按这个理解做」→ 返回 `confirmed`。这是作者的验证记录，不是下载后必做步骤。
-- 未验证：真实模型在自然对话里主动选择调用这两个工具的稳定性；真实 UI 里拒绝/修改/额外请示的全部分支（这些只有 mock 单测）。
+- 2026-12-28 兼容更新：对照 DSH 0.4 升级指南，本插件使用的 `tools.guard/register`、`systemPrompt.section`、`userQuestions.ask`、`permissionPresets.current` 及 `agent/turn-stopping`、`agent/disposed` 没有需要迁移的接口项。版本 0.1.1 在 DSH 0.4.0-rc.1 下已重新挂载，两个工具 schema 已注册，66/66 单元测试通过。同日已在桌面 Web UI 实测 0.4.0-rc.1 下的确认、拒绝、修改三条分支（确认返回 `confirmed`；拒绝返回 `not_confirmed`，随后工具守卫拦住写操作；修改先返回 `not_confirmed`，把新增要求并入新版复述后再次确认通过）。
+- 未验证：真实模型在自然对话里主动选择调用这两个工具的稳定性；真实 UI 里拒绝额外请示、完全权限/自动审查切换等分支（这些仍只有 mock 单测）。
 
 ## 插件市场条目参考
 

@@ -173,7 +173,7 @@ Repository: <https://github.com/QL1Ylin/dsh-understanding-discipline>.
 
 Install this directory as a DSH bundle: in the DSH **Plugins** page add a plugin and choose this directory (or the plugin directory you just cloned/downloaded from GitHub), or use `plugin_manager` `install_bundle` with the directory's absolute path as `target` from a session that has the required permission. A one-click plugin-market/plugin-page install does the same for you.
 
-- Host version: DSH `0.3.0-rc.5` (`engines.dsh: ^0.3.0-rc.5`).
+- Host version: DSH `0.4.0-rc.1` (`engines.dsh: ^0.3.0-rc.5 || ^0.4.0-rc.1`; 0.3.0-rc.5 and 0.4.0-rc.1 are both supported).
 - No runtime dependencies, no build step; the entry is `index.js` (ESM) and `package.json` declares `dsh.bundle.patch`.
 - After installation/reload, a new session (or the next prompt assembly) gets the full understanding discipline text (or the short Full access/Auto review text), and the tool list gains `discipline_confirm` and `discipline_extra_request`.
 - Uninstall through the plugin page or `plugin_manager remove_bundle`. It does not modify your `AGENTS.md` or other plugins.
@@ -190,12 +190,13 @@ Install this directory as a DSH bundle: in the DSH **Plugins** page add a plugin
 - It does not change sandbox, approval policy or permission preset; it writes no state files and makes no network calls.
 - FAQ: no confirmation is shown under Auto review, but Auto review's own per-tool safety review still runs before every tool call.
 
-## Verification (2026-12-26)
+## Verification (2026-12-26; updated 2026-12-28)
 
 - Unit tests (`node:test` files run directly): **66/66 pass**. Covers registration/schema, full policy injection (including "follow-up additions/corrections/changes of direction need reconfirmation"), full-access text, await/refuse/revise/empty answers/wrong ids/malformed arguments, permission switches, cross-session isolation, turn cleanup, subagents, the Auto review exemption.
 - Temporary sandbox `DSH_HOME` real headless load: both tools registered; `workspace-write` gets the full discipline text, while `danger-full-access` / `auto` get the short text without confirmation instructions.
 - The author's validation environment (DSH 0.3.0-rc.5, Windows): after installing into a desktop profile, one real `discipline_confirm` call was made — the tester clicked "确认，按这个理解做" → returned `confirmed`. This is the author's validation record, not a step you need after downloading.
-- Not yet verified: how reliably a real model chooses to call these tools in ordinary conversation; all desktop UI rejection/revise/extra branches (covered only by mock unit tests).
+- 2026-12-28 compatibility update: checked against the DSH 0.4 upgrade guides; the plugin's `tools.guard/register`, `systemPrompt.section`, `userQuestions.ask`, `permissionPresets.current`, `agent/turn-stopping` and `agent/disposed` have no migration items. Version 0.1.1 remounted under DSH 0.4.0-rc.1, both tool schemas are registered, and 66/66 unit tests pass. On the same day, the confirm, reject, and revise branches were exercised in the desktop Web UI on DSH 0.4.0-rc.1: confirm returned `confirmed`; reject returned `not_confirmed`, after which the tool guard blocked the attempted write; revise first returned `not_confirmed`, and after folding the new requirement into a fresh restatement it was confirmed through a second card.
+- Not yet verified: how reliably a real model chooses to call these tools in ordinary conversation; the desktop UI branches for rejecting an optional extra request and switching Full access/Auto review (still covered only by mock unit tests).
 
 ## Marketplace entry copy
 

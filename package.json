@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-understanding-discipline",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Two human-confirmation checkpoints for DSH's understanding discipline: restate and confirm a new actionable request before acting, and ask item-by-item before optional extra work. Skipped under Full access and Auto review.",
   "keywords": [
@@ -45,6 +45,6 @@
     }
   },
   "engines": {
-    "dsh": "^0.3.0-rc.5"
+    "dsh": "^0.3.0-rc.5 || ^0.4.0-rc.1"
   }
 }

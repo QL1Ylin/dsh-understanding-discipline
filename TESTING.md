@@ -2,7 +2,7 @@
 
 > 这是作者的开发验证记录，不是用户手册。里面的 `.dsh-sandbox-test`、本机 desktop profile、用户点击等只属于作者当时的验证环境；从 GitHub 或插件市场安装时不需要照做。
 
-环境：DSH 0.3.0-rc.5，Windows。临时沙盒使用工作区内的 `.dsh-sandbox-test` 作为 `DSH_HOME`（不是桌面的 `~/.dsh`），`headless` profile；另在桌面 profile 做过一次真实验证。两种环境先后都试过，最后一次代码状态见下文「规则正文搬入插件」。
+环境：DSH 0.3.0-rc.5，Windows。临时沙盒使用工作区内的 `.dsh-sandbox-test` 作为 `DSH_HOME`（不是桌面的 `~/.dsh`），`headless` profile；另在桌面 profile 做过一次真实验证。两种环境先后都试过，最后一次代码状态见下文「规则正文搬入插件」。2026-12-28 宿主升级到 DSH 0.4.0-rc.1，兼容性检查与验证见第 5 节。
 
 ## 1. 单元测试：66 个用例，66/66 通过
 
@@ -83,7 +83,23 @@ auto:              full-discipline=false core-only=true
 
 ## 仍没真实验证到的
 
-- 真实对话里点「不对，我要补充或修改」/「先不做」/拒绝额外请示/完全权限切换这些分支只在 mock 单测里覆盖，尚未在桌面 Web UI 中逐一点过。
+- 拒绝额外请示、完全权限切换这些分支仍只在 mock 单测里覆盖，尚未在桌面 Web UI 中逐一点过（确认/拒绝/修改三支已在 0.4.0-rc.1 实测，见第 6 节）。
 - 尚未重启桌面程序再确认安装持久化（profile 的 package.json 与 bundle 列表已经写入）。
 - 完全权限/自动审查下两个工具仍留在工具表里，但规则文本要求不要调用；即使被调用也直接返回 `skipped_full_access`，不拦不问。
 - 没有长度上限校验：很大的复述文本会照原样塞进问题里。
+
+## 5. 2026-12-28：DSH 0.4.0-rc.1 兼容更新
+
+- DSH 升级到 0.4.0-rc.1 后，插件原来的 `engines.dsh: ^0.3.0-rc.5` 被判为 `incompatible-version`，bundle 被跳过。对照 0.4 升级指南（v0.4.0-alpha.1 / alpha.2 / alpha.3）核对：本插件只用 `tools.guard/register`、`systemPrompt.section`、`userQuestions.ask`、`permissionPresets.current`、`agent/turn-stopping`、`agent/disposed`，没有需要迁移的接口项。
+- 将 `engines.dsh` 改为 `^0.3.0-rc.5 || ^0.4.0-rc.1`，插件版本升到 0.1.1。`plugin_manager set_bundle`（`@local/dsh-understanding-discipline`）返回 `application: applied`；随后本会话出现 `discipline_confirm` / `discipline_extra_request` 的工具 schema，`cordis_inspect` 的 Config 也能看到 `include:understanding-discipline` 条目。
+- 语法检查通过；三组测试 66/66（10 + 48 + 8）通过。
+- 2026-12-28 已在 0.4.0-rc.1 下实测确认、拒绝、修改三条真实分支，记录见第 6 节；系统提示注入后的自然对话行为仍未单独验证。
+
+## 6. 2026-12-28：DSH 0.4.0-rc.1 真实确认分支实测
+
+环境：DSH 0.4.0-rc.1，desktop profile，桌面 Web UI。
+
+- 确认：`discipline_confirm` 返回 `status: confirmed`（用户选「确认，按这个理解做」）。
+- 拒绝：返回 `status: not_confirmed`（用户选「先不做」）；随后尝试写工作区文件，被 `tools.guard` 拦住。
+- 修改：第一张卡返回 `status: not_confirmed`（用户选择补充/修改并给出新增要求）；把新增要求并入新版复述后，第二张卡确认通过，返回 `status: confirmed`。
+- 仍未验证：系统提示注入后的自然对话行为；拒绝额外请示、完全权限/自动审查切换等桌面 UI 分支。
